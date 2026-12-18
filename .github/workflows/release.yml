@@ -23,6 +23,13 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npx electron-builder --publish never
+      - name: Check the Mac app's name and icon
+        if: runner.os == 'macOS'
+        run: |
+          P=dist/mac-arm64/Coffee.app/Contents
+          test "$(plutil -extract CFBundleName raw $P/Info.plist)" = Coffee
+          sips -s format png "$P/Resources/$(plutil -extract CFBundleIconFile raw $P/Info.plist)" --out icon.png --resampleWidth 128 && test -s icon.png
+          codesign --verify --deep dist/mac-arm64/Coffee.app && echo name, icon and signature ok
       - name: Open the packaged app and export a video
         shell: bash
         run: |

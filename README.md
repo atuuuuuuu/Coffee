@@ -11,7 +11,9 @@ RAW files, curves, masks, healing, film looks, crop, batch export.
 
 ## `> video`
 
-Drop clips in, cut, add text, export. The main track closes its own gaps. There are one-click transitions, looks and effects, plus keyframes, green screen, captions and LUTs when you want them.
+Drop clips in, cut, add text, export. A short tour shows you how the first time.
+
+Drag a clip past the edge of the tracks and it gets a new one. Pick from 31 transitions and preview them by hovering. Set any size up to 8K and any frame rate up to 120. Keyframes, green screen, captions, EQ and LUTs are there when you want them.
 
 ## `> both`
 
@@ -25,8 +27,10 @@ Your files stay on your computer. No account, no tracking, no watermark. Exports
 |---|---|
 | `Space` | play |
 | `S` | split |
+| `C` `V` | cut tool, select tool |
 | `Q` `W` | trim start or end to the playhead |
 | `T` | add text |
+| `I` `O` | mark the part to export |
 | `Ctrl` or `⌘` + scroll | zoom the timeline |
 
 ## Build it yourself
@@ -44,7 +48,7 @@ npm start
 
 ## Good to know
 
-Coffee is early. It can't do motion tracking, multicam, audio effects or HDR yet, and it doesn't open HEIC or AVI files. Downloads aren't signed with a paid certificate, so your system will warn you about them. Found a bug? [Open an issue](https://github.com/atuuuuuuu/Coffee/issues).
+Coffee is early. It can't do motion tracking, multicam or HDR yet, and it doesn't open HEIC or AVI files. Downloads aren't signed with a paid certificate, so your system will warn you about them. Found a bug? [Open an issue](https://github.com/atuuuuuuu/Coffee/issues).
 
 ## Thank you
 
