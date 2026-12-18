@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Coffee</title><link rel="stylesheet" href="vendor/fonts.css">
+<style>
+html,body{margin:0;height:100%;background:#0c0c0c;color:#ececec;font:500 12px Inter,system-ui,sans-serif;overflow:hidden;user-select:none}
+body{display:flex;flex-direction:column}
+#bar{flex:none;height:40px;display:flex;align-items:center;justify-content:space-between;background:#151515;border-bottom:1px solid #000;padding:0 12px;-webkit-app-region:drag}
+#bar.mac{padding-left:84px}#bar img{margin-right:14px}#acts{margin-left:auto}#bar>*{-webkit-app-region:no-drag}
+#modes{display:flex;gap:2px;background:#0c0c0c;border-radius:7px;padding:2px}
+button{font:inherit;color:#a9a9a9;background:none;border:0;border-radius:5px;height:26px;padding:0 14px;cursor:pointer}button:hover{color:#fff}
+#modes button.on{background:#303030;color:#fff}#acts{display:flex;gap:6px}#acts button{border:1px solid #383838}#acts button:hover{background:#252525}
+:focus-visible{outline:2px solid #5a8fe0;outline-offset:1px}
+main{flex:1;position:relative}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden}iframe.on{visibility:visible}
+</style></head><body>
+<header id="bar"><img src="logo.svg" alt="Coffee" width="28" height="21"><div id="modes" role="tablist"><button role="tab" data-m="photo">Photo</button><button role="tab" data-m="video">Video</button></div><div id="acts"></div></header>
+<main><iframe id="photo" title="Photo editor" ></iframe><iframe id="video" title="Video editor" src="video/index.html"></iframe></main>
+<script>
+const $ = s => document.querySelector(s), F = { photo: $('#photo'), video: $('#video') }, P = () => F.photo.contentWindow.__app, V = () => F.video.contentWindow.__video; let mode, photoUp;
+const photo = () => photoUp || (photoUp = new Promise(r => { const t = () => { const a = P(); a ? a.libReady().then(() => r(), () => r()) : setTimeout(t, 40); }; F.photo.src = 'photo/index.html'; setTimeout(t, 40); }));
+if (window.desktop && desktop.platform === 'darwin') $('#bar').classList.add('mac');
+const ACTS = { photo: [['Use photo in video', async () => { const r = await P().renderExport({ fmt: 'png' }); go('video'); await V().addPhoto(r.blob, P().S.cur.name); }], ['Use this look in video', async () => { const l = await P().lutOf(); go('video'); V().addLook(P().S.cur.name, l); }]],
+  video: [['Edit frame in Photo', async () => { const b = await V().frameBlob(); await go('photo'); await P().openFiles([new F.photo.contentWindow.File([b], V().project().name + ' frame.png', { type: 'image/png' })]); }]] };
+function go(m) {
+  mode = m; for (const k in F) F[k].classList.toggle('on', k === m); document.querySelectorAll('#modes button').forEach(b => { b.classList.toggle('on', b.dataset.m === m); b.setAttribute('aria-selected', b.dataset.m === m); });
+  if (m === 'photo' && V()) V().pause(); try { localStorage.setItem('studio.mode', m); } catch (e) {}
+  const a = $('#acts'); a.textContent = ''; for (const [t, f] of ACTS[m]) { const b = document.createElement('button'); b.textContent = t; b.onclick = async () => { b.disabled = true; try { await f(); } catch (e) { console.error(e); alert('That did not work: ' + (e.message || e)); } b.disabled = false; }; a.append(b); }
+  F[m].contentWindow && F[m].contentWindow.focus(); return m === 'photo' ? photo() : null;
+}
+document.querySelectorAll('#modes button').forEach(b => b.onclick = () => go(b.dataset.m)); window.go = go; go(localStorage.getItem('studio.mode') === 'photo' ? 'photo' : 'video');
+// menu commands: the photo editor has its own open, save and export; everything else belongs to the video project
+if (window.desktop) desktop.onCommand((c, d) => {
+  if (c === 'photo' || c === 'video') return go(c);
+  if (mode === 'photo' && ['open', 'import', 'export'].includes(c)) { const D = F.photo.contentDocument; return c === 'export' ? D.querySelector('#b-export').click() : D.querySelector('#file').click(); }
+  if (mode === 'photo' && (c === 'save' || c === 'saveas')) return F.photo.contentDocument.querySelector('#b-export').click();
+  go('video'); V().cmd(c, d);
+});
+</script></body></html>

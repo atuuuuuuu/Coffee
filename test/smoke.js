@@ -1,0 +1,10 @@
+// Opens the app (the packaged one when COFFEE_APP is set), edits a clip, exports it and checks the result. CI runs this before a release.
+const fs = require('fs'), os = require('os'), path = require('path'), assert = require('assert/strict');
+(async () => {
+  const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'coffee-out-')), 'out.mp4'), t0 = Date.now(), { app, w, v, p, log } = await require('./drive.js')([[path.join(__dirname, 'media/clip.mp4')], out]);
+  console.log('both editors open after', Date.now() - t0, 'ms'); assert.ok(await p.evaluate(() => __app.LOOKS.length > 5 && __app.saveBridge() !== undefined)); await w.evaluate(() => go('video'));
+  await v.click('#empty [data-c=import]'); await v.waitForFunction(() => __video.S.p.clips.length === 1, null, { timeout: 30000 }); await v.evaluate(() => { const V = __video; V.S.p.clips[0].look = 'noir'; V.S.p.clips[0].fadeIn = .5; V.commit(); });
+  const r = await v.evaluate(async () => { const V = __video, g = V.comp.gl, x = g.getExtension('WEBGL_debug_renderer_info'), n = V.comp.n; V.setT(0); await V.player.play(); await new Promise(r => setTimeout(r, 2000)); const t = V.S.t; V.player.pause(); return { gpu: x && g.getParameter(x.UNMASKED_RENDERER_WEBGL), fps: (V.comp.n - n) / 2, t }; }); console.log(r); assert.ok(r.t > .5, 'playback did not advance');
+  await v.evaluate(() => { localStorage.setItem('v.export', JSON.stringify({ format: 'mp4', quality: 'high' })); __video.cmd('export'); }); await v.click('#dlg button.pri'); await v.waitForFunction(() => __video.S.lastExport, null, { timeout: 180000 }); const e = await v.evaluate(() => __video.S.lastExport); console.log('export', e, fs.existsSync(out) && fs.statSync(out).size);
+  assert.ok(e.ok, e.err); const b = fs.readFileSync(out); assert.ok(b.length > 20000 && b.includes('ftyp') && b.includes('moov') && b.includes('mp4a')); assert.deepEqual(log.filter(l => /PAGEERROR|^error/.test(l)), []); await app.close(); console.log('smoke test passed');
+})().catch(e => { console.error(e); process.exit(1); });
