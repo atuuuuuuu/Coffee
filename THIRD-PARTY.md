@@ -2,10 +2,17 @@
 
 | Part | Licence | Source |
 |---|---|---|
-| Electron (includes Chromium and its FFmpeg) | MIT, BSD, LGPL | https://github.com/electron/electron |
-| Mediabunny (reads and writes video files) | MPL-2.0 | https://github.com/Vanilagy/mediabunny |
-| @mediabunny/aac-encoder (includes FFmpeg's AAC encoder) | MPL-2.0, LGPL | https://github.com/Vanilagy/mediabunny |
-| FlashRaw 0.5.3 (camera RAW files) | MIT or Apache-2.0 | https://www.npmjs.com/package/flashraw |
-| Inter, Playfair Display, Caveat, Courier Prime, Archivo | SIL OFL 1.1 | https://fontsource.org |
+| eframe, egui | MIT or Apache-2.0 | https://github.com/emilk/egui |
+| Fonts built into egui (epaint_default_fonts) | (MIT or Apache-2.0), OFL 1.1, Ubuntu Font Licence 1.0 | https://github.com/emilk/egui |
+| wgpu | MIT or Apache-2.0 | https://github.com/gfx-rs/wgpu |
+| rawler (camera RAW files) | LGPL-2.1 | https://github.com/dnglab/dnglab |
+| image | MIT or Apache-2.0 | https://github.com/image-rs/image |
+| rayon | MIT or Apache-2.0 | https://github.com/rayon-rs/rayon |
+| rfd (file dialogs) | MIT | https://github.com/PolyMeilex/rfd |
+| cpal (audio) | Apache-2.0 | https://github.com/RustAudio/cpal |
+| ab_glyph (text) | Apache-2.0 | https://github.com/alexheretic/ab-glyph |
+| serde, serde_json | MIT or Apache-2.0 | https://github.com/serde-rs |
+| FFmpeg 8.0 (separate program inside the Mac app) | LGPL-2.1 or later | https://ffmpeg.org/releases/ffmpeg-8.0.tar.xz |
+| Inter, Playfair Display, Caveat, Courier Prime | SIL OFL 1.1 | https://fonts.google.com |
 
-Licence texts for the fonts, Mediabunny and FlashRaw are next to their files under `ui/`.
+Font licence texts are in `assets/fonts/`. The exact versions of all Rust crates, including indirect ones, are in `Cargo.lock`. The Mac app carries the FFmpeg licence and configure line in `Contents/Resources/licences`.

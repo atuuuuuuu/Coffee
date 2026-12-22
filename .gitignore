@@ -1,2 +1,7 @@
-node_modules
-dist
+target/
+dist/
+vendor/
+*.dmg
+.DS_Store
+/target
+/dist
